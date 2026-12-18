@@ -1,30 +1,3 @@
-# %% [markdown]
-# # Multi-kernel 1D CNN for AG News, with Character–Word Feature Fusion
-#
-# **Task.** Classify AG News articles (title + description) into 4 topics: World, Sports, Business, Sci/Tech.
-# 120,000 training and 7,600 test articles, balanced classes.
-#
-# **Models compared**
-#
-# | ID | Model | Role |
-# |---|---|---|
-# | A | Mean-pooled word embeddings → linear | Baseline (fastText-style bag of embeddings) |
-# | B | 1D CNN, one kernel size (3) | Ablation: is "multi-kernel" needed? |
-# | C | 1D CNN, kernel sizes 3, 4, 5 (Kim 2014) | Main model |
-# | D | C + character-level word features (fusion) | **Student extension** |
-# | E | Character branch only, no word embeddings | Ablation: what do characters alone give? |
-#
-# **Extension: character–word feature fusion.** Every token gets two representations: its word embedding
-# and a vector built from its *characters* by a small char-CNN (char embeddings → conv over the letters →
-# max-pool). The two are concatenated before the multi-kernel CNN. Motivation: a word embedding is useless for a
-# misspelled or rare word (it becomes `<unk>`), but its characters still carry most of the information
-# ("goverment", "Microsfot"). We test this with an **ablation** (C vs D vs E) on the clean test set and on
-# test sets with **synthetic spelling errors** at 10%, 20% and 30% of words.
-#
-# Runs on CPU, faster on a GPU (Colab: Runtime → Change runtime type → GPU). Set `FAST = True` for a quick run on a
-# subset.
-
-# %%
 import collections
 import csv
 import html
