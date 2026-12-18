@@ -1,36 +1,3 @@
-# %% [markdown]
-# # Vanilla RNN and Backpropagation Through Time in NumPy
-#
-# **Goal.** Build a basic recurrent neural network from scratch with NumPy only, derive and implement
-# backpropagation through time (BPTT), check the gradients numerically, look at how the hidden state
-# evolves, and classify spoken digits (0 to 9) from MFCC sequences.
-#
-# **Model.** For an input sequence $x_1, \dots, x_T$ (each $x_t$ is a 13-dim MFCC frame):
-#
-# $$a_t = x_t W_{xh} + h_{t-1} W_{hh} + b_h, \qquad h_t = \tanh(a_t), \qquad h_0 = 0$$
-#
-# The sequence is summarised by the mean of its hidden states (or the last one) and classified:
-#
-# $$z = \tfrac{1}{T}\sum_t h_t \;\;(\text{or } z = h_T), \qquad \hat y = \mathrm{softmax}(z W_{hy} + b_y), \qquad L = -\log \hat y_{\text{true}}$$
-#
-# **BPTT.** With $\delta^z = \partial L/\partial z$, the gradient flowing into $h_t$ is the direct term from the
-# read-out plus the term carried back from step $t+1$:
-#
-# $$\frac{\partial L}{\partial h_t} = \underbrace{\frac{\partial L}{\partial z}\frac{\partial z}{\partial h_t}}_{\text{direct}} + \frac{\partial L}{\partial a_{t+1}} W_{hh}^\top,
-# \qquad \frac{\partial L}{\partial a_t} = \frac{\partial L}{\partial h_t} \odot (1 - h_t^2)$$
-#
-# $$\frac{\partial L}{\partial W_{xh}} = \sum_t x_t^\top \frac{\partial L}{\partial a_t}, \quad
-# \frac{\partial L}{\partial W_{hh}} = \sum_t h_{t-1}^\top \frac{\partial L}{\partial a_t}, \quad
-# \frac{\partial L}{\partial b_h} = \sum_t \frac{\partial L}{\partial a_t}$$
-#
-# Sequences have different lengths, so a batch is zero-padded and a mask $m_t \in \{0,1\}$ freezes the
-# hidden state on padded steps: $h_t = m_t \tanh(a_t) + (1-m_t) h_{t-1}$. The backward pass uses the same mask.
-#
-# **Data.** Free Spoken Digit Dataset (FSDD): 3,000 recordings, 6 speakers, 50 per digit per speaker, 8 kHz.
-# If you already have prepared MFCC sequences, put them in `mfcc_sequences.npz` (see `load_prepared_mfcc`)
-# and they are used directly; otherwise the notebook downloads FSDD and computes MFCCs itself.
-
-# %%
 import glob
 import os
 import subprocess
